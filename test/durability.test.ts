@@ -9,7 +9,8 @@ import { test, expect, beforeAll, afterAll } from "bun:test";
 import type { Message, Peer } from "../shared/types.ts";
 
 const PORT = 17897;
-const DB = `/tmp/claude-peers-durability-${process.pid}.db`;
+const TMPDIR = process.env.TEMP ?? process.env.TMP ?? "/tmp";
+const DB = `${TMPDIR}/claude-peers-durability-${process.pid}.db`;
 const BROKER_URL = `http://127.0.0.1:${PORT}`;
 const REPO = new URL("..", import.meta.url).pathname;
 const ENV = {
