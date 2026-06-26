@@ -12,7 +12,10 @@ const PORT = 17897;
 const TMPDIR = process.env.TEMP ?? process.env.TMP ?? "/tmp";
 const DB = `${TMPDIR}/claude-peers-durability-${process.pid}.db`;
 const BROKER_URL = `http://127.0.0.1:${PORT}`;
-const REPO = new URL("..", import.meta.url).pathname;
+const REPO_PATH = (() => {
+  const raw = new URL("..", import.meta.url).pathname;
+  return process.platform === "win32" && raw.match(/^\/[A-Za-z]:/) ? raw.slice(1) : raw;
+})();
 const ENV = {
   ...process.env,
   CLAUDE_PEERS_PORT: String(PORT),
@@ -45,7 +48,7 @@ const register = (pid: number) =>
   });
 
 beforeAll(async () => {
-  broker = Bun.spawn(["bun", `${REPO}broker.ts`], { env: ENV, stdio: ["ignore", "ignore", "ignore"] });
+  broker = Bun.spawn(["bun", `${REPO_PATH}broker.ts`], { env: ENV, stdio: ["ignore", "ignore", "ignore"] });
   for (let i = 0; i < 30; i++) {
     await Bun.sleep(100);
     if (await fetch(`${BROKER_URL}/health`).then((r) => r.ok).catch(() => false)) return;
@@ -80,7 +83,7 @@ test("fetch-messages peeks without consuming; ack-messages consumes", async () =
 });
 
 test("server exits and unregisters when stdin closes", async () => {
-  const proc = Bun.spawn(["bun", `${REPO}server.ts`], {
+  const proc = Bun.spawn(["bun", `${REPO_PATH}server.ts`], {
     env: ENV,
     stdin: "pipe",
     stdout: "pipe",
@@ -126,7 +129,7 @@ test("delivery hook injects unsurfaced messages and acks; skips surfaced ones", 
 
   async function runHook(transcript: string, eventName: string): Promise<string> {
     await Bun.write(transcriptPath, transcript);
-    const proc = Bun.spawn(["bun", `${REPO}hooks/claude-peers-hook.ts`], {
+    const proc = Bun.spawn(["bun", `${REPO_PATH}hooks/claude-peers-hook.ts`], {
       env: { ...ENV, CLAUDE_PEERS_PEER_ID: me.id },
       stdin: "pipe",
       stdout: "pipe",

@@ -14,6 +14,11 @@ const PORT = 17899;
 const TMPDIR = process.env.TEMP ?? process.env.TMP ?? "/tmp";
 const DB = `${TMPDIR}/claude-peers-test-${process.pid}.db`;
 const BROKER_URL = `http://127.0.0.1:${PORT}`;
+
+function resolvePath(relativePath: string): string {
+  const raw = new URL(relativePath, import.meta.url).pathname;
+  return process.platform === "win32" && raw.match(/^\/[A-Za-z]:/) ? raw.slice(1) : raw;
+}
 const ENV = {
   ...process.env,
   CLAUDE_PEERS_PORT: String(PORT),
@@ -40,7 +45,7 @@ const listPeers = () =>
 async function startClient(name: string): Promise<Client> {
   const transport = new StdioClientTransport({
     command: "bun",
-    args: [new URL("../server.ts", import.meta.url).pathname],
+    args: [resolvePath("../server.ts")],
     env: ENV as Record<string, string>,
   });
   const client = new Client({ name, version: "0.0.1" }, { capabilities: {} });
@@ -56,7 +61,7 @@ function toolText(result: unknown): string {
 }
 
 beforeAll(async () => {
-  broker = Bun.spawn(["bun", new URL("../broker.ts", import.meta.url).pathname], {
+  broker = Bun.spawn(["bun", resolvePath("../broker.ts")], {
     env: ENV as Record<string, string>,
     stdio: ["ignore", "ignore", "ignore"],
   });

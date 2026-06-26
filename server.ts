@@ -38,7 +38,10 @@ const BROKER_PORT = parseInt(process.env.CLAUDE_PEERS_PORT ?? "7899", 10);
 const BROKER_URL = `http://127.0.0.1:${BROKER_PORT}`;
 const POLL_INTERVAL_MS = 1000;
 const HEARTBEAT_INTERVAL_MS = parseInt(process.env.CLAUDE_PEERS_HEARTBEAT_MS ?? "15000", 10);
-const BROKER_SCRIPT = new URL("./broker.ts", import.meta.url).pathname;
+const BROKER_SCRIPT = (() => {
+  const raw = new URL("./broker.ts", import.meta.url).pathname;
+  return process.platform === "win32" && raw.match(/^\/[A-Za-z]:/) ? raw.slice(1) : raw;
+})();
 const PUSHED_IDS_MAX = 1000;
 const HOME = process.env.HOME ?? process.env.USERPROFILE ?? ".";
 const BROKER_LOG = `${HOME}/.claude-peers-broker.log`;
