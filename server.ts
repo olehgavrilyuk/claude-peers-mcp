@@ -40,7 +40,8 @@ const POLL_INTERVAL_MS = 1000;
 const HEARTBEAT_INTERVAL_MS = parseInt(process.env.CLAUDE_PEERS_HEARTBEAT_MS ?? "15000", 10);
 const BROKER_SCRIPT = new URL("./broker.ts", import.meta.url).pathname;
 const PUSHED_IDS_MAX = 1000;
-const BROKER_LOG = `${process.env.HOME}/.claude-peers-broker.log`;
+const HOME = process.env.HOME ?? process.env.USERPROFILE ?? ".";
+const BROKER_LOG = `${HOME}/.claude-peers-broker.log`;
 
 // --- Broker communication ---
 

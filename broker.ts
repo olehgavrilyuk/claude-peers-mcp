@@ -25,7 +25,8 @@ import type {
 } from "./shared/types.ts";
 
 const PORT = parseInt(process.env.CLAUDE_PEERS_PORT ?? "7899", 10);
-const DB_PATH = process.env.CLAUDE_PEERS_DB ?? `${process.env.HOME}/.claude-peers.db`;
+const HOME = process.env.HOME ?? process.env.USERPROFILE ?? ".";
+const DB_PATH = process.env.CLAUDE_PEERS_DB ?? `${HOME}/.claude-peers.db`;
 // Peers whose heartbeats stop are pruned even if their PID is still alive —
 // a zombie MCP server (host session gone, stdio closed) and a reused PID look
 // identical to a liveness check. Heartbeat interval is 15s, so 120s = 8 missed.
