@@ -590,7 +590,6 @@ async function main() {
   await Promise.race([summaryPromise, new Promise((r) => setTimeout(r, 3000))]);
 
   // 4. Register with broker
-  myTty = tty;
   mySummary = initialSummary;
   await registerWithBroker();
 
